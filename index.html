@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz Nicaragua</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0066cc;
+            color: white;
+            margin: 0;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #ffcc00;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .question-area {
+            background-color: rgba(255,255,255,0.2);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        
+        .btn {
+            background-color: rgba(255,255,255,0.1);
+            border: 2px solid white;
+            color: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            font-size: 16px;
+        }
+        
+        .btn:hover {
+            background-color: rgba(255,255,255,0.3);
+        }
+        
+        .score {
+            background-color: #ffcc00;
+            color: #003366;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 15px 0;
+            font-size: 18px;
+        }
+        
+        .next-btn {
+            background-color: #ffcc00;
+            color: #003366;
+            border: none;
+            padding: 15px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .correct {
+            background-color: #00aa00 !important;
+            border-color: #00aa00 !important;
+        }
+        
+        .wrong {
+            background-color: #aa0000 !important;
+            border-color: #aa0000 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇳🇮 Quiz Nicaragua 🇳🇮</h1>
+        
+        <div class="score" id="score">Pregunta 1 de 20 | Puntaje: 0</div>
+        
+        <div class="question-area">
+            <div class="question" id="question">¿Cuál es la capital de Nicaragua?</div>
+            
+            <button class="btn" onclick="answer(0, false)">Granada</button>
+            <button class="btn" onclick="answer(1, false)">León</button>
+            <button class="btn" onclick="answer(2, true)">Managua</button>
+            <button class="btn" onclick="answer(3, false)">Masaya</button>
+            
+            <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">Siguiente Pregunta</button>
+        </div>
+        
+        <div id="result" class="question-area hidden">
+            <h2>¡Quiz Terminado!</h2>
+            <div class="score" id="finalScore">Tu puntaje final</div>
+            <button class="next-btn" onclick="restart()">Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        var score = 0;
+        var currentQ = 0;
+        var answered = false;
+        
+        var questions = [
+            {q: "¿Cuál es la capital de Nicaragua?", a: ["Granada", "León", "Managua", "Masaya"], c: 2},
+            {q: "¿Cuál es la moneda de Nicaragua?", a: ["Peso", "Córdoba", "Quetzal", "Colón"], c: 1},
+            {q: "¿Cuál es el lago más grande de Centroamérica?", a: ["Lago de Managua", "Lago de Nicaragua", "Lago Atitlán", "Lago Arenal"], c: 1},
+            {q: "¿En qué año obtuvo Nicaragua su independencia?", a: ["1821", "1823", "1825", "1838"], c: 0},
+            {q: "¿Quién es el poeta nicaragüense más famoso?", a: ["Ernesto Cardenal", "Rubén Darío", "Pablo Antonio Cuadra", "Azarias H. Pallais"], c: 1},
+            {q: "¿Cuál es el plato típico más famoso de Nicaragua?", a: ["Pupusas", "Gallo Pinto", "Tamales", "Casado"], c: 1},
+            {q: "¿Cuántos océanos tocan las costas de Nicaragua?", a: ["Uno", "Dos", "Tres", "Ninguno"], c: 1},
+            {q: "¿Cuál es el volcán más alto de Nicaragua?", a: ["Volcán Masaya", "Volcán Momotombo", "Volcán San Cristóbal", "Volcán Concepción"], c: 2},
+            {q: "¿Cómo se llaman las pequeñas islas cerca de Granada?", a: ["Islas del Maíz", "Isletas de Granada", "Archipiélago Solentiname", "Isla Ometepe"], c: 1},
+            {q: "¿Cuál fue la primera capital de Nicaragua?", a: ["Granada", "León", "Managua", "Masaya"], c: 1},
+            {q: "¿Cuál es la obra teatral folklórica más importante?", a: ["La Gigantona", "El Güegüense", "Los Chinegros", "El Toro Huaco"], c: 1},
+            {q: "¿Cuántos departamentos tiene Nicaragua?", a: ["15", "17", "19", "21"], c: 1},
+            {q: "¿Cuál es el río más largo de Nicaragua?", a: ["Río San Juan", "Río Coco", "Río Grande de Matagalpa", "Río Escondido"], c: 1},
+            {q: "¿Cuál es la bebida alcohólica más famosa?", a: ["Ron Flor de Caña", "Chicha", "Cususa", "Pinolillo"], c: 0},
+            {q: "¿En qué isla están los volcanes Concepción y Maderas?", a: ["Isla Zapatera", "Ometepe", "Isleta El Congo", "Isla del Amor"], c: 1},
+            {q: "¿Qué significa Nicaragua en lengua náhuatl?", a: ["Tierra de lagos", "Aquí junto al agua", "Tierra de volcanes", "País hermoso"], c: 1},
+            {q: "¿Cuál es el puerto principal del Pacífico?", a: ["San Juan del Sur", "Puerto Corinto", "Puerto Sandino", "El Bluff"], c: 1},
+            {q: "¿En qué región se encuentra Bosawás?", a: ["Pacífico", "Central", "Atlántico Norte", "Atlántico Sur"], c: 2},
+            {q: "¿Cuál es la danza folklórica más conocida?", a: ["Merengue", "Palo de Mayo", "Cumbia", "Salsa"], c: 1},
+            {q: "¿Cuántos volcanes activos tiene Nicaragua?", a: ["5", "10", "19", "25"], c: 2}
+        ];
+
+        function answer(selected, isCorrect) {
+            if (answered) return;
+            answered = true;
+            
+            var buttons = document.querySelectorAll('.btn');
+            for (var i = 0; i < 4; i++) {
+                if (i === questions[currentQ].c) {
+                    buttons[i].className = 'btn correct';
+                } else if (i === selected && !isCorrect) {
+                    buttons[i].className = 'btn wrong';
+                }
+                buttons[i].onclick = null;
+            }
+            
+            if (isCorrect) score++;
+            updateScore();
+            document.getElementById('nextBtn').className = 'next-btn';
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ >= questions.length) {
+                showResult();
+                return;
+            }
+            
+            answered = false;
+            var q = questions[currentQ];
+            document.getElementById('question').innerHTML = q.q;
+            
+            var buttons = document.querySelectorAll('.btn');
+            for (var i = 0; i < 4; i++) {
+                buttons[i].innerHTML = q.a[i];
+                buttons[i].className = 'btn';
+                buttons[i].onclick = function(index) {
+                    return function() {
+                        answer(index, index === q.c);
+                    };
+                }(i);
+            }
+            
+            document.getElementById('nextBtn').className = 'next-btn hidden';
+            updateScore();
+        }
+
+        function updateScore() {
+            document.getElementById('score').innerHTML = 'Pregunta ' + (currentQ + 1) + ' de 20 | Puntaje: ' + score;
+        }
+
+        function showResult() {
+            document.querySelector('.question-area').style.display = 'none';
+            document.getElementById('result').className = 'question-area';
+            
+            var percent = Math.round((score / 20) * 100);
+            var message = '';
+            if (percent >= 90) message = '¡Excelente! Eres un experto 🏆';
+            else if (percent >= 70) message = '¡Muy bien! 👏';
+            else if (percent >= 50) message = 'Buen trabajo 👍';
+            else message = '¡Sigue estudiando! 📚';
+            
+            document.getElementById('finalScore').innerHTML = 'Puntaje: ' + score + '/20 (' + percent + '%)<br>' + message;
+        }
+
+        function restart() {
+            score = 0;
+            currentQ = 0;
+            answered = false;
+            document.querySelector('.question-area').style.display = 'block';
+            document.getElementById('result').className = 'question-area hidden';
+            
+            var q = questions[0];
+            document.getElementById('question').innerHTML = q.q;
+            var buttons = document.querySelectorAll('.btn');
+            for (var i = 0; i < 4; i++) {
+                buttons[i].innerHTML = q.a[i];
+                buttons[i].className = 'btn';
+                buttons[i].onclick = function(index) {
+                    return function() {
+                        answer(index, index === q.c);
+                    };
+                }(i);
+            }
+            document.getElementById('nextBtn').className = 'next-btn hidden';
+            updateScore();
+        }
+    </script>
+</body>
+</html>
